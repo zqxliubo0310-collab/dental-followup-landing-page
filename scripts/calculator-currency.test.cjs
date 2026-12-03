@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { formatMoney, normalizeCurrency, computeOpportunities, labelCurrencyNodes } = require('../dental-revenue-leak-calculator/calculator');
+const { formatMoney, normalizeCurrency, computeOpportunities, labelCurrencyNodes, currencyForTimeZone } = require('../dental-revenue-leak-calculator/calculator');
 const { formatCurrency } = require('../api/_utils');
 const leadHandler = require('../api/lead');
 
@@ -160,4 +160,16 @@ test('lead email uses the selected currency without converting the estimate or t
       else process.env[key] = value;
     }
   }
+});
+
+test('European browser time zones select EUR, including London, and other zones stay USD', () => {
+  assert.equal(currencyForTimeZone('Europe/London'), 'EUR');
+  assert.equal(currencyForTimeZone('Europe/Paris'), 'EUR');
+  assert.equal(currencyForTimeZone('Europe/Berlin'), 'EUR');
+  assert.equal(currencyForTimeZone('Europe'), 'EUR');
+  assert.equal(currencyForTimeZone('America/New_York'), 'USD');
+  assert.equal(currencyForTimeZone('Asia/Shanghai'), 'USD');
+  assert.equal(currencyForTimeZone('Australia/Sydney'), 'USD');
+  assert.equal(currencyForTimeZone(''), 'USD');
+  assert.equal(currencyForTimeZone(undefined), 'USD');
 });
