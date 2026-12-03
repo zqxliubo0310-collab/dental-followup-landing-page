@@ -226,6 +226,26 @@ function labelCurrencyNodes(root, currencyCode) {
   return code;
 }
 
+function currencyForTimeZone(timeZone) {
+  const zone = String(timeZone || '');
+  if (zone === 'Europe' || zone.startsWith('Europe/')) return 'EUR';
+  return 'USD';
+}
+
+function readBrowserTimeZone() {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  } catch {
+    return '';
+  }
+}
+
+function applyTimeZoneCurrency() {
+  const select = document.getElementById('calculatorCurrency');
+  if (!select) return;
+  select.value = currencyForTimeZone(readBrowserTimeZone());
+}
+
 function applyCurrencyLabels() {
   const selectedCode = document.getElementById('calculatorCurrency')?.value;
   const code = labelCurrencyNodes(document, selectedCode || calculatorState.currency);
@@ -238,7 +258,7 @@ function largestLeakEventName() { if (calculatorState.results.largestLeak === 'm
 
 function initCalculator() {
   let calculatorCompleted = false;
-  renderOptions(); captureUTMParameters(); applyCurrencyLabels(); safeTrack('calculator_view', calculatorState.utm);
+  renderOptions(); captureUTMParameters(); applyTimeZoneCurrency(); applyCurrencyLabels(); safeTrack('calculator_view', calculatorState.utm);
   document.getElementById('calculatorCurrency')?.addEventListener('change', () => {
     applyCurrencyLabels();
     const resultView = document.getElementById('resultView');
@@ -321,7 +341,7 @@ function initCalculator() {
 if (typeof document !== 'undefined') initCalculator();
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { formatMoney, normalizeCurrency, computeOpportunities, labelCurrencyNodes, CURRENCY_CODES };
+  module.exports = { formatMoney, normalizeCurrency, computeOpportunities, labelCurrencyNodes, CURRENCY_CODES, currencyForTimeZone };
 }
 
 
