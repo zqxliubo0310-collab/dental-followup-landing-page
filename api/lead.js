@@ -24,7 +24,8 @@ function buildBreakdownEmail(lead, currency) {
   const diagnosis = leakDiagnoses[lead.largest_leak] || '';
   const recoveryKitUrl = 'https://www.getpraxora.com/follow-up-recovery-kit/';
   const code = currency || 'USD';
-  return `Hi ${lead.first_name},
+  const greeting = lead.first_name ? `Hi ${lead.first_name},` : 'Hi,';
+  return `${greeting}
 
 Based on the information you entered, your largest estimated follow-up gap appears to be:
 
@@ -99,7 +100,7 @@ module.exports = async function handler(req, res) {
 
   const firstName = cleanString(payload.first_name, MAX_LENGTHS.first_name);
   const email = normalizeEmail(payload.email);
-  if (!firstName || !email || !isValidEmail(email)) {
+  if (!email || !isValidEmail(email)) {
     return sendJson(res, 400, { success: false, error: 'Unable to process your request.' });
   }
 

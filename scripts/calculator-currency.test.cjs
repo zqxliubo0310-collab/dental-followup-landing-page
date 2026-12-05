@@ -162,8 +162,11 @@ test('lead email uses the selected currency without converting the estimate or t
   }
 });
 
-test('European browser time zones select EUR, including London, and other zones stay USD', () => {
-  assert.equal(currencyForTimeZone('Europe/London'), 'EUR');
+test('UK time zones select GBP, continental Europe selects EUR, and other zones stay USD', () => {
+  assert.equal(currencyForTimeZone('Europe/London'), 'GBP');
+  assert.equal(currencyForTimeZone('Europe/Guernsey'), 'GBP');
+  assert.equal(currencyForTimeZone('Europe/Jersey'), 'GBP');
+  assert.equal(currencyForTimeZone('Europe/Isle_of_Man'), 'GBP');
   assert.equal(currencyForTimeZone('Europe/Paris'), 'EUR');
   assert.equal(currencyForTimeZone('Europe/Berlin'), 'EUR');
   assert.equal(currencyForTimeZone('Europe'), 'EUR');
@@ -173,3 +176,93 @@ test('European browser time zones select EUR, including London, and other zones 
   assert.equal(currencyForTimeZone(''), 'USD');
   assert.equal(currencyForTimeZone(undefined), 'USD');
 });
+
+test('calculator conversion page shows estimate-ready defaults and a one-field lead form', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../dental-revenue-leak-calculator/index.html'), 'utf8');
+  assert.match(html, /Estimate your monthly lost production across missed calls, unscheduled treatment, and overdue recall in 30 seconds\./);
+  assert.equal(html.includes('Calculate My Follow-Up Leak'), false);
+  assert.equal(html.includes('Available now: this aggregate estimate.'), true);
+  assert.match(html, /How to calculate dental missed call revenue loss[\s\S]*Available now: this aggregate estimate/);
+  assert.match(html, /How to calculate dental missed call revenue loss[\s\S]*USD 49\.50 per month/);
+  assert.equal(html.includes('id="currencyHelp"'), false);
+  assert.match(html, /role="tablist"/);
+  assert.match(html, /Send Me My Custom Recovery Plan \+ 15 Text Templates/);
+  assert.equal(html.includes('<label for="first_name">'), false);
+  assert.equal(html.includes('<label for="practice_name">'), false);
+  assert.match(html, /name="company_website"/);
+  assert.match(html, /YOUR FOLLOW-UP LEAKAGE ESTIMATE/);
+  assert.equal(html.includes('id="resultView" hidden'), false);
+});
+
+test('industry defaults produce a complete estimate without requiring wizard completion', () => {
+  const { INDUSTRY_DEFAULTS, computeOpportunities } = require('../dental-revenue-leak-calculator/calculator');
+  const state = {
+    dailyCalls: INDUSTRY_DEFAULTS.daily_calls,
+    missedCallRate: 0.10,
+    missedCallFollowupRate: 0.50,
+    averageNewPatientValue: INDUSTRY_DEFAULTS.average_new_patient_value,
+    knowsUnscheduledValue: 'yes',
+    unscheduledTreatmentValue: INDUSTRY_DEFAULTS.unscheduled_treatment_value,
+    unscheduledFollowupFactor: 0.30,
+    unscheduledFollowupProcess: 'unknown',
+    overdueRecallCount: INDUSTRY_DEFAULTS.overdue_recall_count,
+    averageRecallValue: INDUSTRY_DEFAULTS.average_recall_value,
+    recallWorkflowFactor: 0.30,
+    recallWorkflowStatus: 'unknown',
+    missedCallRateKey: 'unknown',
+    missedCallFollowupKey: 'unknown'
+  };
+  const result = computeOpportunities(state);
+  assert.equal(Math.round(result.missedCallOpportunity), 4813);
+  assert.equal(Math.round(result.unscheduledTreatmentOpportunity), 36000);
+  assert.equal(Math.round(result.recallOpportunity), 11250);
+  assert.ok(result.unscheduledTreatmentScore > 0);
+});
+
+test('lead endpoint accepts work email without first name or practice name', async () => {
+  const previous = Object.fromEntries(['RESEND_API_KEY', 'PRAXORA_FROM_EMAIL', 'SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY'].map((key) => [key, process.env[key]]));
+  const originalFetch = global.fetch;
+  const originalError = console.error;
+  try {
+    console.error = () => {};
+    delete process.env.SUPABASE_URL;
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    process.env.RESEND_API_KEY = 'test-key';
+    process.env.PRAXORA_FROM_EMAIL = 'hello@example.com';
+    const messages = [];
+    global.fetch = async (url, options) => {
+      messages.push(JSON.parse(options.body));
+      return { ok: true, text: async () => '{}' };
+    };
+    const response = await leadRequest({
+      email: 'manager@clinic.example',
+      daily_calls: 35,
+      missed_call_rate: 'unknown',
+      missed_call_followup_rate: 'unknown',
+      average_new_patient_value: 500,
+      knows_unscheduled_value: 'yes',
+      unscheduled_treatment_value: 120000,
+      unscheduled_followup_process: 'unknown',
+      overdue_recall_count: 250,
+      average_recall_value: 150,
+      recall_workflow_status: 'unknown',
+      display_currency: 'GBP',
+      source_page: 'calculator'
+    }, '198.51.100.70');
+    assert.equal(response.status, 200);
+    assert.equal(response.body.success, true);
+    assert.equal(response.body.results.missed_call_opportunity, 4813);
+    assert.equal(response.body.results.unscheduled_treatment_opportunity, 36000);
+    assert.equal(response.body.results.recall_opportunity, 11250);
+    assert.match(messages[0].text, /^Hi,/m);
+    assert.match(messages[0].text, /£4,813/);
+  } finally {
+    global.fetch = originalFetch;
+    console.error = originalError;
+    for (const [key, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
+});
+
