@@ -104,11 +104,7 @@
       <div class="calculator-shell reveal">
         <div class="eyebrow"><span></span>Revenue Leak Calculator</div>
         <h1>Dental Practice Revenue Leak Calculator</h1>
-        <p class="page-copy">Estimate potential lost production from missed calls, unscheduled treatment and overdue recall. See which follow-up gap deserves a closer look.</p>
-        <p class="page-copy">Answer a few questions to estimate where your largest follow-up gap may be.</p>
-        <p class="microcopy">Available now: this aggregate estimate. A patient-level workbench is a proposed pilot and is not on this page.</p>
-        <p class="microcopy">Takes about 60 seconds. No patient data required.</p>
-        <button class="button primary" type="button" id="startCalculator">Calculate My Follow-Up Leak</button>
+        <p class="page-copy">Estimate your monthly lost production across missed calls, unscheduled treatment, and overdue recall in 30 seconds.</p>
       </div>
     </section>
 
@@ -117,47 +113,18 @@
         <div class="currency-bar">
           <div class="form-field">
             <label for="calculatorCurrency">Currency of the amounts you enter</label>
-            <select id="calculatorCurrency" name="display_currency" aria-describedby="currencyHelp">
+            <select id="calculatorCurrency" name="display_currency">
               <option value="GBP">GBP — pound sterling (£)</option>
               <option value="EUR">EUR — euro (€)</option>
               <option value="USD" selected>USD — US dollar</option>
               <option value="AUD">AUD — Australian dollar</option>
               <option value="SGD">SGD — Singapore dollar</option>
             </select>
-            <p class="form-help" id="currencyHelp">This names the currency of the numbers you type. It does not convert them, and the formulas stay the same. The introductory price remains USD 49.50 per month and is not recalculated here.</p>
           </div>
         </div>
-        <div class="progress-ui" aria-label="Calculator progress"><span class="active" data-progress="1">1 Missed Calls</span><span data-progress="2">2 Treatment</span><span data-progress="3">3 Recall</span></div>
-        <form id="calculatorForm" novalidate>
-          <fieldset class="calc-step active" data-step="1">
-            <p class="step-count">Step 1 of 3</p><h2>Missed Calls</h2><p>A missed call does not always become a lost patient. The bigger question is what happens after the call is missed.</p>
-            <div class="form-field"><label for="daily_calls">About how many patient calls does your practice receive on a typical business day?</label><input id="daily_calls" name="daily_calls" type="number" min="1" max="1000" placeholder="e.g. 40" required /><p class="error-message" data-error-for="daily_calls"></p></div>
-            <div class="option-group"><p class="radio-label">What percentage of those calls do you estimate are missed?</p><div class="option-grid" data-group="missed_call_rate"></div><p class="error-message" data-error-for="missed_call_rate"></p></div>
-            <div class="option-group"><p class="radio-label">How consistently are missed calls followed up?</p><div class="option-grid" data-group="missed_call_followup_rate"></div><p class="error-message" data-error-for="missed_call_followup_rate"></p></div>
-            <div class="form-field"><label for="average_new_patient_value">What is the approximate value of a new patient to your practice? (<span data-currency-code>USD</span>)</label><input id="average_new_patient_value" name="average_new_patient_value" type="number" min="1" max="100000" inputmode="decimal" placeholder="e.g. 500" required /><p class="form-help">Use your approximate average if you're not sure. Enter the amount in <span data-currency-code>USD</span>.</p><p class="error-message" data-error-for="average_new_patient_value"></p></div>
-            <div class="form-actions"><button class="button primary" type="button" data-next>Continue to Treatment Follow-Up</button></div>
-          </fieldset>
-
-          <fieldset class="calc-step" data-step="2">
-            <p class="step-count">Step 2 of 3</p><h2>Unscheduled Treatment</h2><p>Patients may already have a diagnosis and treatment recommendation but still leave without scheduling.</p>
-            <div class="option-group"><p class="radio-label">Do you know the approximate value of unscheduled treatment currently in your system?</p><div class="option-grid" data-group="knows_unscheduled_value"></div><p class="error-message" data-error-for="knows_unscheduled_value"></p></div>
-            <div id="knownTreatmentFields" hidden><div class="form-field"><label for="unscheduled_treatment_value">Approximate total value of unscheduled treatment (<span data-currency-code>USD</span>)</label><input id="unscheduled_treatment_value" name="unscheduled_treatment_value" type="number" min="1" max="10000000" inputmode="decimal" placeholder="e.g. 250000" /><p class="error-message" data-error-for="unscheduled_treatment_value"></p></div></div>
-            <div id="estimatedTreatmentFields" hidden><div class="form-field"><label for="unscheduled_patient_count">Approximately how many patients currently have unscheduled treatment?</label><input id="unscheduled_patient_count" name="unscheduled_patient_count" type="number" min="1" max="100000" inputmode="numeric" placeholder="e.g. 120" /><p class="error-message" data-error-for="unscheduled_patient_count"></p></div><div class="form-field"><label for="average_treatment_value">What is the approximate average value of a treatment plan? (<span data-currency-code>USD</span>)</label><input id="average_treatment_value" name="average_treatment_value" type="number" min="1" max="1000000" inputmode="decimal" placeholder="e.g. 3000" /><p class="error-message" data-error-for="average_treatment_value"></p></div></div>
-            <div class="option-group"><p class="radio-label">How consistently are these patients followed up?</p><div class="option-grid" data-group="unscheduled_followup_process"></div><p class="error-message" data-error-for="unscheduled_followup_process"></p></div>
-            <div class="form-actions"><button class="button ghost" type="button" data-back>Back</button><button class="button primary" type="button" data-next>Continue to Recall</button></div>
-          </fieldset>
-
-          <fieldset class="calc-step" data-step="3">
-            <p class="step-count">Step 3 of 3</p><h2>Overdue Recall</h2><p>A recall list shows who is overdue. It does not tell you whether the patient is moving through a reliable recovery workflow.</p>
-            <div class="form-field"><label for="overdue_recall_count">Approximately how many patients are currently overdue for recall?</label><input id="overdue_recall_count" name="overdue_recall_count" type="number" min="1" max="100000" placeholder="e.g. 300" required /><p class="error-message" data-error-for="overdue_recall_count"></p></div>
-            <div class="form-field"><label for="average_recall_value">What is the approximate average value of a recall or hygiene visit? (<span data-currency-code>USD</span>)</label><input id="average_recall_value" name="average_recall_value" type="number" min="1" max="10000" inputmode="decimal" placeholder="e.g. 180" required /><p class="error-message" data-error-for="average_recall_value"></p></div>
-            <div class="option-group"><p class="radio-label">Do you have a consistent process for reactivating overdue recall patients?</p><div class="option-grid" data-group="recall_workflow_status"></div><p class="error-message" data-error-for="recall_workflow_status"></p></div>
-            <div class="form-actions"><button class="button ghost" type="button" data-back>Back</button><button class="button primary" type="button" data-results>See My Follow-Up Leakage Estimate</button></div>
-          </fieldset>
-        </form>
-
-        <section class="result-view" id="resultView" hidden>
+        <section class="result-view result-view-emphasis" id="resultView" aria-live="polite">
           <span class="section-kicker">YOUR FOLLOW-UP LEAKAGE ESTIMATE</span>
+          <p class="estimate-at-risk" id="estimateAtRisk"></p>
           <h2>Your largest follow-up gap appears to be:</h2>
           <h3 id="largestLeakTitle"></h3>
           <p>Based on your answers, this workflow appears to have the highest level of follow-up exposure.</p><p>This does not mean every patient opportunity can or should be recovered.</p><p>It means this may be the first workflow worth reviewing.</p>
@@ -166,19 +133,53 @@
           <p class="disclaimer-inline">This is a directional estimate based on the information provided and general workflow assumptions. It does not represent guaranteed revenue or recovery outcomes.</p>
           <form class="lead-capture" id="calculatorLeadForm" novalidate>
             <h2>Want the Full Recovery Breakdown?</h2><p>We'll send you a practical breakdown of your largest follow-up gap, plus three recovery workflows covering missed calls, unscheduled treatment, and overdue recall.</p>
-            <div class="visually-hidden" aria-hidden="true"><label for="company_website">Company website</label><input id="company_website" name="company_website" tabindex="-1" autocomplete="off" /></div><div class="form-field"><label for="first_name">First Name</label><input id="first_name" name="first_name" required /><p class="error-message" data-error-for="first_name"></p></div>
+            <div class="visually-hidden" aria-hidden="true"><label for="company_website">Company website</label><input id="company_website" name="company_website" tabindex="-1" autocomplete="off" /></div>
             <div class="form-field"><label for="email">Work Email</label><input id="email" name="email" type="email" required /><p class="error-message" data-error-for="email"></p></div>
-            <div class="form-field"><label for="practice_name">Practice Name</label><input id="practice_name" name="practice_name" /></div>
-            <button class="button primary" type="submit">Email Me My Recovery Breakdown</button>
+            <button class="button primary" type="submit">Send Me My Custom Recovery Plan + 15 Text Templates</button>
             <p class="form-help">No patient data required. We'll send your breakdown and recovery resources.</p><p class="status-message" data-form-status></p>
           </form>
         </section>
+
+        <div class="progress-ui" role="tablist" aria-label="Calculator sections">
+          <button class="active" type="button" role="tab" id="tab-missed" aria-selected="true" aria-controls="step-missed" data-progress="1">1 Missed Calls</button>
+          <button type="button" role="tab" id="tab-treatment" aria-selected="false" aria-controls="step-treatment" data-progress="2">2 Treatment</button>
+          <button type="button" role="tab" id="tab-recall" aria-selected="false" aria-controls="step-recall" data-progress="3">3 Recall</button>
+        </div>
+        <form id="calculatorForm" novalidate>
+          <fieldset class="calc-step active" data-step="1" role="tabpanel" id="step-missed" aria-labelledby="tab-missed">
+            <h2>Missed Calls</h2><p>A missed call does not always become a lost patient. The bigger question is what happens after the call is missed.</p>
+            <div class="form-field"><label for="daily_calls">About how many patient calls does your practice receive on a typical business day?</label><input id="daily_calls" name="daily_calls" type="number" min="1" max="1000" placeholder="e.g. 40" required /><p class="error-message" data-error-for="daily_calls"></p></div>
+            <div class="option-group"><p class="radio-label">What percentage of those calls do you estimate are missed?</p><div class="option-grid" data-group="missed_call_rate"></div><p class="error-message" data-error-for="missed_call_rate"></p></div>
+            <div class="option-group"><p class="radio-label">How consistently are missed calls followed up?</p><div class="option-grid" data-group="missed_call_followup_rate"></div><p class="error-message" data-error-for="missed_call_followup_rate"></p></div>
+            <div class="form-field"><label for="average_new_patient_value">What is the approximate value of a new patient to your practice? (<span data-currency-code>USD</span>)</label><input id="average_new_patient_value" name="average_new_patient_value" type="number" min="1" max="100000" inputmode="decimal" placeholder="e.g. 500" required /><p class="form-help">Use your approximate average if you're not sure. Enter the amount in <span data-currency-code>USD</span>.</p><p class="error-message" data-error-for="average_new_patient_value"></p></div>
+            <div class="form-actions"><button class="button primary" type="button" data-next>Continue to Treatment Follow-Up</button></div>
+          </fieldset>
+
+          <fieldset class="calc-step" data-step="2" role="tabpanel" id="step-treatment" aria-labelledby="tab-treatment">
+            <h2>Unscheduled Treatment</h2><p>Patients may already have a diagnosis and treatment recommendation but still leave without scheduling.</p>
+            <div class="option-group"><p class="radio-label">Do you know the approximate value of unscheduled treatment currently in your system?</p><div class="option-grid" data-group="knows_unscheduled_value"></div><p class="error-message" data-error-for="knows_unscheduled_value"></p></div>
+            <div id="knownTreatmentFields" hidden><div class="form-field"><label for="unscheduled_treatment_value">Approximate total value of unscheduled treatment (<span data-currency-code>USD</span>)</label><input id="unscheduled_treatment_value" name="unscheduled_treatment_value" type="number" min="1" max="10000000" inputmode="decimal" placeholder="e.g. 250000" /><p class="error-message" data-error-for="unscheduled_treatment_value"></p></div></div>
+            <div id="estimatedTreatmentFields" hidden><div class="form-field"><label for="unscheduled_patient_count">Approximately how many patients currently have unscheduled treatment?</label><input id="unscheduled_patient_count" name="unscheduled_patient_count" type="number" min="1" max="100000" inputmode="numeric" placeholder="e.g. 120" /><p class="error-message" data-error-for="unscheduled_patient_count"></p></div><div class="form-field"><label for="average_treatment_value">What is the approximate average value of a treatment plan? (<span data-currency-code>USD</span>)</label><input id="average_treatment_value" name="average_treatment_value" type="number" min="1" max="1000000" inputmode="decimal" placeholder="e.g. 3000" /><p class="error-message" data-error-for="average_treatment_value"></p></div></div>
+            <div class="option-group"><p class="radio-label">How consistently are these patients followed up?</p><div class="option-grid" data-group="unscheduled_followup_process"></div><p class="error-message" data-error-for="unscheduled_followup_process"></p></div>
+            <div class="form-actions"><button class="button ghost" type="button" data-back>Back</button><button class="button primary" type="button" data-next>Continue to Recall</button></div>
+          </fieldset>
+
+          <fieldset class="calc-step" data-step="3" role="tabpanel" id="step-recall" aria-labelledby="tab-recall">
+            <h2>Overdue Recall</h2><p>A recall list shows who is overdue. It does not tell you whether the patient is moving through a reliable recovery workflow.</p>
+            <div class="form-field"><label for="overdue_recall_count">Approximately how many patients are currently overdue for recall?</label><input id="overdue_recall_count" name="overdue_recall_count" type="number" min="1" max="100000" placeholder="e.g. 300" required /><p class="error-message" data-error-for="overdue_recall_count"></p></div>
+            <div class="form-field"><label for="average_recall_value">What is the approximate average value of a recall or hygiene visit? (<span data-currency-code>USD</span>)</label><input id="average_recall_value" name="average_recall_value" type="number" min="1" max="10000" inputmode="decimal" placeholder="e.g. 180" required /><p class="error-message" data-error-for="average_recall_value"></p></div>
+            <div class="option-group"><p class="radio-label">Do you have a consistent process for reactivating overdue recall patients?</p><div class="option-grid" data-group="recall_workflow_status"></div><p class="error-message" data-error-for="recall_workflow_status"></p></div>
+            <div class="form-actions"><button class="button ghost" type="button" data-back>Back</button><button class="button primary" type="button" data-results>Update My Follow-Up Leakage Estimate</button></div>
+          </fieldset>
+        </form>
       </div>
     </section>
     <section class="section content-section" aria-labelledby="calculator-method">
       <article class="content-wrap">
         <div class="content-block">
           <h2 id="calculator-method">How to calculate dental missed call revenue loss</h2>
+          <p>Available now: this aggregate estimate. A patient-level workbench is a proposed pilot and is not on this page.</p>
+          <p>This names the currency of the numbers you type. It does not convert them, and the formulas stay the same. The introductory price remains USD 49.50 per month and is not recalculated here.</p>
           <p>Use unresolved missed calls to estimate potential production exposure. This calculator uses daily calls × 22 business days × missed-call rate × the share without follow-up × a 25% booking opportunity assumption × your average new-patient value. The 25% factor is a scenario assumption, not an industry benchmark or a measured recovery rate.</p>
           <p><strong>Illustrative example:</strong> 40 daily calls × 22 days × 10% missed × 50% without follow-up × 25% × <span data-money-amount="500">USD 500</span> = <strong><span data-money-amount="5500">USD 5,500</span> of monthly opportunity at risk</strong>. Repeat callers, spam and calls about existing appointments can overstate this estimate; validate the result against unique unresolved patient inquiries. Changing the currency label does not change these figures.</p>
           <p>The form uses representative values for the selected ranges: missed-call rates of 3%, 7.5%, 15% or 25% (10% when unknown), and follow-up rates of 90%, 65%, 35% or 10% (50% when unknown). The example uses the unknown options. Use your own measured rates for an independent calculation when available.</p>
