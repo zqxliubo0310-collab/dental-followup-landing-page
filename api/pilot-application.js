@@ -67,8 +67,43 @@ module.exports = async function handler(req, res) {
   }
   if (cleanString(payload.company_website, 200)) return sendJson(res, 200, { success: true });
 
-  const name = cleanString(payload.name, 120);
   const email = normalizeEmail(payload.email);
+  const sourcePage = cleanString(payload.source_page, 80);
+  const campaign = cleanString(payload.campaign, 80);
+  const formVariant = cleanString(payload.form_variant, 80);
+  const utm = getUtmFields(payload);
+  const recipient = readEnv('PRAXORA_NOTIFICATION_EMAIL');
+
+  if (formVariant === 'homepage-mid') {
+    if (!isValidEmail(email)) {
+      return sendJson(res, 400, { success: false, error: 'Enter a valid work email.' });
+    }
+    if (!recipient) return sendJson(res, 503, { success: false, error: 'Unable to submit right now. Please try again later.' });
+    const lines = [
+      `Work email: ${email}`,
+      'Lead type: homepage mid-page early access',
+      `Form variant: ${formVariant}`,
+      `Source page: ${sourcePage || 'homepage-mid'}`,
+      `Campaign: ${campaign}`,
+      `UTM Source: ${utm.utm_source}`,
+      `UTM Medium: ${utm.utm_medium}`,
+      `UTM Campaign: ${utm.utm_campaign}`,
+      `UTM Content: ${utm.utm_content}`
+    ];
+    try {
+      await sendEmail({
+        to: recipient,
+        subject: 'New Praxora homepage mid-page lead',
+        text: lines.join('\n')
+      });
+    } catch (error) {
+      console.error('Pilot application delivery failed', error);
+      return sendJson(res, 503, { success: false, error: 'Unable to submit right now. Please try again later.' });
+    }
+    return sendJson(res, 200, { success: true });
+  }
+
+  const name = cleanString(payload.name, 120);
   const practice = cleanString(payload.practice_name, 160);
   const role = cleanString(payload.role, 80);
   const workflow = cleanString(payload.workflow, 80);
@@ -77,8 +112,6 @@ module.exports = async function handler(req, res) {
   const pms = cleanString(payload.pms, 80);
   const language = cleanString(payload.language, 80);
   const channel = cleanString(payload.channel, 80);
-  const sourcePage = cleanString(payload.source_page, 80);
-  const campaign = cleanString(payload.campaign, 80);
   if (!name || !isValidEmail(email) || !practice || !ROLES.has(role) || !WORKFLOWS.has(workflow)
       || !LOCATIONS.has(locations) || !COUNTRIES[country] || !PMS_SYSTEMS[pms]
       || (language && !LANGUAGES[language]) || (channel && !CHANNELS[channel])
@@ -86,9 +119,7 @@ module.exports = async function handler(req, res) {
     return sendJson(res, 400, { success: false, error: 'Complete the required practice fields and consent.' });
   }
 
-  const recipient = readEnv('PRAXORA_NOTIFICATION_EMAIL');
   if (!recipient) return sendJson(res, 503, { success: false, error: 'Unable to submit right now. Please try again later.' });
-  const utm = getUtmFields(payload);
   const lines = [
     `Name: ${name}`,
     `Work email: ${email}`,

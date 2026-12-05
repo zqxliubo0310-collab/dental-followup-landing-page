@@ -71,6 +71,7 @@ test('pilot form posts country, PMS, and source without patient fields or analyt
   const form = {
     reportValidity: () => true,
     reset() { this.reset = true; },
+    getAttribute() { return null; },
     querySelector(selector) {
       if (selector === '[data-pilot-status]') return status;
       if (selector === 'button[type="submit"]') return button;
@@ -102,7 +103,10 @@ test('pilot form posts country, PMS, and source without patient fields or analyt
         }
       };
     },
-    document: { querySelector: (selector) => (selector === '[data-pilot-form]' ? form : null) },
+    document: {
+      querySelector: (selector) => (selector === '[data-pilot-form]' ? form : null),
+      querySelectorAll: (selector) => (selector === '[data-pilot-form]' ? [form] : [])
+    },
     fetch: async (url, options) => {
       requests.push({ url, body: JSON.parse(options.body) });
       return { ok: true, json: async () => ({ success: true }) };
@@ -126,4 +130,100 @@ test('pilot form posts country, PMS, and source without patient fields or analyt
   assert.equal(Object.hasOwn(requests[0].body, 'patient_file'), false);
   assert.equal(Object.hasOwn(requests[0].body, 'patient_details'), false);
   assert.equal(events.length, 0);
+});
+
+
+test('homepage mid-page form binds separately and posts email-only lead', async () => {
+  const requests = [];
+  const status = { classList: { remove() {}, add() {} }, textContent: '' };
+  const button = { disabled: false };
+  const midForm = {
+    reportValidity: () => true,
+    reset() { this.resetCalled = true; },
+    getAttribute(name) {
+      return { 'data-source-page': 'homepage-mid', 'data-pilot-variant': 'homepage-mid' }[name] || null;
+    },
+    querySelector(selector) {
+      if (selector === '[data-pilot-status]') return status;
+      if (selector === 'button[type="submit"]') return button;
+      if (selector === '[name="consent"]') return null;
+      return null;
+    },
+    addEventListener(type, fn) { this.listeners = { ...this.listeners, [type]: fn }; }
+  };
+  const longForm = {
+    reportValidity: () => true,
+    reset() {},
+    getAttribute() { return null; },
+    querySelector(selector) {
+      if (selector === '[data-pilot-status]') return { classList: { remove() {}, add() {} }, textContent: '' };
+      if (selector === 'button[type="submit"]') return { disabled: false };
+      if (selector === '[name="consent"]') return { checked: true };
+      return null;
+    },
+    addEventListener(type, fn) { this.listeners = { ...this.listeners, [type]: fn }; }
+  };
+  const context = vm.createContext({
+    URLSearchParams,
+    console: { info() {} },
+    FormData: function FormData(form) {
+      if (form === midForm) {
+        return {
+          entries() {
+            return [
+              ['email', 'lead@clinic.example'],
+              ['company_website', ''],
+              ['form_variant', 'homepage-mid']
+            ];
+          }
+        };
+      }
+      return {
+        entries() {
+          return [
+            ['name', 'Alex'],
+            ['email', 'alex@example.com'],
+            ['practice_name', 'Example Dental'],
+            ['role', 'owner'],
+            ['workflow', 'missed_calls'],
+            ['locations', '2-5'],
+            ['country', 'singapore'],
+            ['pms', 'exact'],
+            ['language', ''],
+            ['channel', 'email']
+          ];
+        }
+      };
+    },
+    document: {
+      querySelectorAll: (selector) => (selector === '[data-pilot-form]' ? [midForm, longForm] : [])
+    },
+    fetch: async (url, options) => {
+      requests.push({ url, body: JSON.parse(options.body) });
+      return { ok: true, json: async () => ({ success: true }) };
+    }
+  });
+  context.window = context;
+  context.location = { search: '' };
+  context.PraxoraUtm = {
+    getAttribution: () => ({
+      utm_source: 'chatgpt',
+      utm_medium: 'referral',
+      utm_campaign: '',
+      utm_content: '',
+      source_page: 'home',
+      campaign: 'discuss-pilot'
+    })
+  };
+  vm.runInContext(pilotSource, context);
+  assert.equal(typeof midForm.listeners.submit, 'function');
+  assert.equal(typeof longForm.listeners.submit, 'function');
+  await midForm.listeners.submit({ preventDefault() {} });
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].body.email, 'lead@clinic.example');
+  assert.equal(requests[0].body.source_page, 'homepage-mid');
+  assert.equal(requests[0].body.form_variant, 'homepage-mid');
+  assert.equal(requests[0].body.utm_source, 'chatgpt');
+  assert.equal(Object.hasOwn(requests[0].body, 'consent'), false);
+  assert.equal(status.textContent, 'Inquiry received. We will contact you about pilot fit. This is not product access or billing.');
 });
