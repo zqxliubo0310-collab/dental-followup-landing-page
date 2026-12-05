@@ -75,3 +75,54 @@ test('pilot form reports success only after notification and sends practice fiel
     }
   }
 });
+
+
+test('homepage mid-page lead accepts email-only payload without loosening long form', async () => {
+  const previous = Object.fromEntries(['RESEND_API_KEY', 'PRAXORA_FROM_EMAIL', 'PRAXORA_NOTIFICATION_EMAIL'].map(k => [k, process.env[k]]));
+  const originalFetch = global.fetch;
+  const originalError = console.error;
+  try {
+    console.error = () => {};
+    process.env.RESEND_API_KEY = 'test-key';
+    process.env.PRAXORA_FROM_EMAIL = 'hello@example.com';
+    process.env.PRAXORA_NOTIFICATION_EMAIL = 'founder@example.com';
+    let mail;
+    global.fetch = async (url, options) => {
+      assert.equal(url, 'https://api.resend.com/emails');
+      mail = JSON.parse(options.body);
+      return { ok: true, text: async () => '{}' };
+    };
+    const shortOk = await submit({
+      email: 'lead@clinic.example',
+      form_variant: 'homepage-mid',
+      source_page: 'homepage-mid',
+      utm_source: 'chatgpt',
+      company_website: ''
+    }, '198.51.100.61');
+    assert.equal(shortOk.status, 200);
+    assert.equal(mail.subject, 'New Praxora homepage mid-page lead');
+    assert.match(mail.text, /Work email: lead@clinic.example/);
+    assert.match(mail.text, /Source page: homepage-mid/);
+    assert.match(mail.text, /UTM Source: chatgpt/);
+    assert.doesNotMatch(mail.text, /Consent:/);
+
+    const shortBad = await submit({
+      email: 'not-an-email',
+      form_variant: 'homepage-mid'
+    }, '198.51.100.62');
+    assert.equal(shortBad.status, 400);
+
+    const longMissing = await submit({
+      email: 'alex@example.com',
+      name: 'Alex'
+    }, '198.51.100.63');
+    assert.equal(longMissing.status, 400);
+  } finally {
+    global.fetch = originalFetch;
+    console.error = originalError;
+    for (const [key, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
+});

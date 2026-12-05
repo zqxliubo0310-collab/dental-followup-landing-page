@@ -13,10 +13,10 @@ function attribution() {
   }, {});
 }
 
-const pilotForm = document.querySelector('[data-pilot-form]');
-if (pilotForm) {
+function bindPilotForm(pilotForm) {
   const status = pilotForm.querySelector('[data-pilot-status]');
   const submit = pilotForm.querySelector('button[type="submit"]');
+  if (!status || !submit) return;
   pilotForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (!pilotForm.reportValidity()) return;
@@ -24,11 +24,22 @@ if (pilotForm) {
     status.textContent = 'Submitting your inquiry…';
     submit.disabled = true;
     const payload = Object.fromEntries(new FormData(pilotForm).entries());
-    payload.consent = pilotForm.querySelector('[name="consent"]').checked;
+    const consent = pilotForm.querySelector('[name="consent"]');
+    if (consent) {
+      payload.consent = consent.checked;
+    }
     const source = attribution();
     ATTRIBUTION_KEYS.forEach((key) => {
       payload[key] = source[key] || '';
     });
+    const formSource = pilotForm.getAttribute('data-source-page');
+    if (formSource) {
+      payload.source_page = formSource;
+    }
+    const formVariant = pilotForm.getAttribute('data-pilot-variant');
+    if (formVariant) {
+      payload.form_variant = formVariant;
+    }
     delete payload.patient_file;
     delete payload.patient_details;
     try {
@@ -49,3 +60,5 @@ if (pilotForm) {
     }
   });
 }
+
+document.querySelectorAll('[data-pilot-form]').forEach(bindPilotForm);
