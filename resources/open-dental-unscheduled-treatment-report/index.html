@@ -107,6 +107,30 @@
                 "@type": "Answer",
                 "text": "Re-check that the treatment is still open and appropriate, then update the owner and the next action and record the outcome honestly, including declined or not a candidate. A short list of real opportunities beats a long list of dead rows."
               }
+            },
+            {
+              "@type": "Question",
+              "name": "Is there a report in Open Dental that shows unscheduled treatment?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes. Treatment Finder, under Standard Reports then Lists, is the report. It lists active patients with fee-bearing planned care and no appointment. Uncheck Include patients with upcoming appointments to keep it strictly unscheduled, set the date window and provider, then Refresh List. If the list looks empty, check the insurance filters and the TP Date range before concluding there is no backlog."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How do I run the unscheduled treatment list for the last two months?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Set TP Date From and TP Date To to the two-month window and refresh. Those fields filter on the treatment-plan date, not on last contact, so a plan written six months ago and still unscheduled will not appear. For a reactivation list, widen the window and sort the export by last visit or last contact instead."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "How do I print the unscheduled treatment list?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Use Export to File, then print the exported text or Excel file. Whether the list prints straight from the grid depends on your Open Dental version. The export contains patient details, so keep it within the systems your practice has approved."
+              }
             }
           ]
         }
@@ -136,7 +160,7 @@
 </div>
 <nav aria-label="On this page" class="article-toc"><strong>On this page</strong><div class="article-toc-links">
 <a href="#what-the-report-shows">What this report shows</a>
-<a href="#pulling-the-report">Pulling the report in the Treatment Finder</a>
+<a href="#pulling-the-report">How to run the report in Open Dental</a>
 <a href="#prioritizing-the-export">Prioritizing the export</a>
 <a href="#owners-and-outcomes">Owners and recorded outcomes</a>
 <a href="#first-20">Starting with your first 20</a>
@@ -147,7 +171,7 @@
 <p>Use the list to ask what care is still planned, whether the relevant visit is booked, and what the patient actually agreed to. A row cannot answer all three questions by itself. In particular, an appointment for one type of visit does not establish that all other planned care has been scheduled.</p>
 <p>On its own, the report is just a list. It becomes a workflow when every row carries three things: a named owner responsible for the next step, a next action with a date, and a recorded outcome once the case moves. Without those, the same report gets re-run for months while the same cases sit untouched.</p>
 </div>
-<div class="content-block"><h2 id="pulling-the-report">Pulling the report in the Treatment Finder</h2>
+<div class="content-block"><h2 id="pulling-the-report">How to run the unscheduled treatment report in Open Dental</h2>
 <p>Open <strong>Standard Reports → Lists → Treatment Finder</strong>. The initial list targets active patients with fee-bearing planned care, no appointment and calendar-year insurance. To adapt it:</p>
 <ol>
 <li>Leave <strong>Include patients with upcoming appointments</strong> unchecked for an unscheduled-patient list.</li>
@@ -156,6 +180,8 @@
 <li>Click <strong>Refresh List</strong>, review the result, then use <strong>Export to File</strong> for a text or Excel file.</li>
 </ol>
 <p>Check the <a href="https://www.opendental.com/manual/reporttreatfinder.html">official Open Dental Treatment Finder manual and screenshots</a> for your version. This is an independent guide, not an Open Dental integration or endorsement.</p>
+<p><strong>Pulling the last two months, or any date window:</strong> TP Date From and TP Date To filter on the date the treatment was planned, not on the last time anyone spoke to the patient. A plan created in March and still unscheduled in December will not appear in a September–November window. If you want recent <em>activity</em> rather than recent <em>plans</em>, widen the TP Date range and sort the export by last contact or last visit instead — otherwise the longest-open case is the one that quietly drops off the list meant to catch it.</p>
+<p><strong>Printing or sharing the list:</strong> use Export to File, then print or share the exported file. Whether the grid prints directly depends on your Open Dental version, so confirm that in the manual before relying on it. The export contains patient-identifying information — keep it inside the systems your practice has approved for that.</p>
 </div>
 <figure class="workflow-chart"><div class="workflow-chart-scroll" tabindex="0" role="region" aria-label="Treatment report follow-up diagram"><img src="/assets/dental-unscheduled-treatment-follow-up-workflow.svg" alt="Dental unscheduled treatment follow up workflow chart from Open Dental report review to patient reply and recorded outcome" width="1200" height="1000" loading="lazy" decoding="async" /></div><figcaption>A suggested review workflow after preparing your list. This is an illustrative process, not an Open Dental screen. <a href="/workflow-unscheduled-treatment.html#workflow-chart">Read the full treatment follow-up workflow</a>.</figcaption></figure>
 <div class="content-block"><h2 id="prioritizing-the-export">Prioritizing the export</h2>
@@ -183,6 +209,9 @@
 <h3>Where do I find the unscheduled treatment report in Open Dental?</h3><p>Open Standard Reports, then Lists, then Treatment Finder. Review the filters, refresh the list and export it. Verify acceptance and current appointment status before outreach.</p>
 <h3>How often should our practice pull this report?</h3><p>Most practices do well pulling it weekly. Have a person review each row before outreach, because reports go stale: patients schedule, complete, or decline treatment between exports.</p>
 <h3>What do we do with cases that have been unscheduled for months?</h3><p>Re-check that the treatment is still open and appropriate, then update the owner and the next action and record the outcome honestly — including declined or not a candidate. A short list of real opportunities beats a long list of dead rows.</p>
+<h3>Is there a report in Open Dental that shows unscheduled treatment?</h3><p>Yes. Treatment Finder, under Standard Reports then Lists, is the report. It lists active patients with fee-bearing planned care and no appointment. Uncheck Include patients with upcoming appointments to keep it strictly unscheduled, set the date window and provider, then Refresh List. If the list looks empty, check the insurance filters and the TP Date range before concluding there is no backlog.</p>
+<h3>How do I run the unscheduled treatment list for the last two months?</h3><p>Set TP Date From and TP Date To to the two-month window and refresh. Those fields filter on the treatment-plan date, not on last contact, so a plan written six months ago and still unscheduled will not appear. For a reactivation list, widen the window and sort the export by last visit or last contact instead.</p>
+<h3>How do I print the unscheduled treatment list?</h3><p>Use Export to File, then print the exported text or Excel file. Whether the list prints straight from the grid depends on your Open Dental version — check the manual. The export contains patient details, so keep it within the systems your practice has approved.</p>
 </div>
 <div class="content-block"><p>For the broader workflow, see <a href="/workflow-unscheduled-treatment.html">unscheduled treatment follow-up</a> and <a href="/resources/unscheduled-dental-treatment-text-samples/">unscheduled treatment text samples</a>. Dentrix offices should use the <a href="/resources/dentrix-unscheduled-treatment-report/">Dentrix unscheduled treatment report</a> instead of this Treatment Finder path. After the export, <a href="/resources/export-unscheduled-treatment-list-working-batch/">build a working batch</a> and sort it by <a href="/resources/prioritize-unscheduled-treatment-by-value-expiry/">value, expiry, insurance remaining, and touch history</a>. Either way, estimate the backlog with the <a href="/dental-revenue-leak-calculator/">revenue leak calculator</a> before you connect an API.</p></div></article></section>
 </main>
